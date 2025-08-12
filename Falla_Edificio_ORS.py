@@ -6,9 +6,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 import matplotlib.pyplot as plt
 import seaborn as sns
-import sqlite3  # Para conexión a DB (opcional)
 from io import StringIO
-import json
+
 
 # Configuración de la página
 st.set_page_config(
@@ -23,7 +22,7 @@ st.markdown("Carga datos de sensores desde **CSV, Excel, JSON o SQL** y predice 
 st.sidebar.header("📤 Cargar Datos")
 opcion_carga = st.sidebar.radio(
     "Selecciona el origen de los datos:",
-    ["CSV", "Excel", "JSON", "SQLite"],
+    ["CSV", "Excel"],
     index=0
 )
 
@@ -60,24 +59,7 @@ elif opcion_carga == "Excel":
         df = pd.read_excel(archivo_excel)
         st.sidebar.success("Excel cargado correctamente!")
 
-elif opcion_carga == "JSON":
-    archivo_json = st.sidebar.file_uploader("Sube un archivo JSON", type=["json"])
-    if archivo_json:
-        json_data = json.load(archivo_json)
-        df = pd.json_normalize(json_data)
-        st.sidebar.success("JSON cargado correctamente!")
 
-elif opcion_carga == "SQLite":
-    st.sidebar.info("Ejemplo: Conexión a SQLite. Configura tu conexión.")
-    db_file = st.sidebar.file_uploader("Sube tu archivo SQLite (.db)", type=["db"])
-    if db_file:
-        conn = sqlite3.connect(db_file)
-        query = st.sidebar.text_input("Ejecuta una consulta SQL:", "SELECT * FROM sensores")
-        try:
-            df = pd.read_sql(query, conn)
-            st.sidebar.success("Datos de SQLite cargados!")
-        except Exception as e:
-            st.sidebar.error(f"Error: {e}")
 
 # Si no se cargó nada, usar datos sintéticos
 if df is None:
